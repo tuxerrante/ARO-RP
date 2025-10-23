@@ -51,14 +51,14 @@ repos:
       - id: megalinter-incremental
         name: Run MegaLinter
         entry: >
-          npx -- mega-linter-runner@v7.7.0
+          npx -- mega-linter-runner@v9.1.0
           --container-name megalinter-incremental
           --remove-container
           --fix
           --env LOG_LEVEL=warning
           --filesonly
         language: system
-        stages: [pre-push]
+        stages: [manual, pre-push]
         require_serial: true
         description: >
           See https://megalinter.io/latest/mega-linter-runner/#usage and
