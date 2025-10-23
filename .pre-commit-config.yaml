@@ -1,0 +1,66 @@
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.28.0
+    hooks:
+      - id: gitleaks
+        args: ["--config", ".gitleaks.toml", "--redact"]
+
+  - repo: https://github.com/golangci/golangci-lint
+    rev: v2.5.0
+    hooks:
+      - id: golangci-lint
+        args: ["-c", ".golangci.yml"]
+
+  - repo: https://github.com/hadolint/hadolint
+    rev: v2.14.0
+    hooks:
+      - id: hadolint
+        stages: [pre-commit]
+
+  - repo: local
+    hooks:
+      - id: gosec
+        name: gosec
+        entry: gosec ./...
+        language: system
+        files: \.go$
+
+      - id: validate-imports
+        name: validate-imports (Makefile)
+        entry: make validate-imports
+        language: system
+        files: \.go$
+        stages: [pre-commit]
+
+      - id: validate-go
+        name: validate-go (Makefile) - heavy
+        entry: make validate-go
+        language: system
+        files: \.go$
+        stages: [pre-push]  # heavy, run before push
+
+      - id: megalinter-incremental
+        name: Run MegaLinter
+        entry: >
+          npx -- mega-linter-runner@v7.7.0
+          --container-name megalinter-incremental
+          --remove-container
+          --fix
+          --env LOG_LEVEL=warning
+          --filesonly
+        language: system
+        stages: [pre-push]
+        require_serial: true
+        description: >
+          See https://megalinter.io/latest/mega-linter-runner/#usage and
+          https://megalinter.io/latest/configuration/ if you wish to override the
+          default arguments.

@@ -5,3 +5,9 @@
     # Ignore lines starting with script
     '''^\s*\"script\":'''
   ]
+  files = [
+    # Ignore all Go test files
+    '''.*_test\.go$''',
+    # Ignore anything under "test/" directory anywhere in the repo
+    '''(^|/)test/.*'''
+  ]
